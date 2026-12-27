@@ -105,6 +105,27 @@ async def test_pin_guard(hass: HomeAssistant) -> None:
     assert error.value.translation_key == "pin_locked_out"
 
 
+async def test_every_lockout_is_longer(hass: HomeAssistant) -> None:
+    """Otherwise all PINs with 4 digits could be tried within a week."""
+    salt, pin_hash = create_pin_hash(PIN)
+    guard = PinGuard(hass, salt, pin_hash)
+
+    async def lockout() -> int:
+        for _ in range(MAX_PIN_ATTEMPTS):
+            with pytest.raises(ServiceValidationError):
+                await guard.async_require("0000")
+        with pytest.raises(ServiceValidationError) as error:
+            await guard.async_require(PIN)
+        assert error.value.translation_placeholders is not None
+        guard._locked_until = 0.0  # The time has passed.
+        return round(int(error.value.translation_placeholders["seconds"]) / 60)
+
+    assert [await lockout() for _ in range(6)] == [5, 10, 20, 40, 60, 60]
+    # The right PIN starts over.
+    await guard.async_require(PIN)
+    assert await lockout() == 5
+
+
 async def test_no_pin_means_blocked(hass: HomeAssistant) -> None:
     with pytest.raises(ServiceValidationError) as error:
         await PinGuard(hass, None, None).async_require("1234")

@@ -142,6 +142,7 @@ def get_logger(name: str) -> logging.Logger:
 
 MAX_PIN_ATTEMPTS: Final = 5
 PIN_LOCKOUT_SECONDS: Final = 300
+MAX_PIN_LOCKOUT_SECONDS: Final = 3600
 
 _LOGGER = get_logger(__name__)
 
@@ -178,6 +179,7 @@ class PinGuard:
         self._salt = salt
         self._hash = pin_hash
         self._failures = 0
+        self._next_lockout = PIN_LOCKOUT_SECONDS
         self._locked_until = 0.0
         self._lock = asyncio.Lock()
 
@@ -211,6 +213,7 @@ class PinGuard:
                 )
                 if hmac.compare_digest(candidate, self._hash):
                     self._failures = 0
+                    self._next_lockout = PIN_LOCKOUT_SECONDS
                     return
             self._failures += 1
             _LOGGER.warning(
@@ -220,7 +223,12 @@ class PinGuard:
             )
             if self._failures >= MAX_PIN_ATTEMPTS:
                 self._failures = 0
-                self._locked_until = time.monotonic() + PIN_LOCKOUT_SECONDS
+                self._locked_until = time.monotonic() + self._next_lockout
+                # Twice as long each time, or all PINs with 4 digits could be
+                # tried within a week.
+                self._next_lockout = min(
+                    2 * self._next_lockout, MAX_PIN_LOCKOUT_SECONDS
+                )
             raise ServiceValidationError(
                 translation_domain=DOMAIN, translation_key="pin_invalid"
             )

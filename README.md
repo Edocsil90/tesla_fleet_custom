@@ -89,7 +89,7 @@ Um comando acorda o carro se for preciso. Intervalos mais curtos aumentam o risc
 
 ## PIN para comandos críticos
 
-Destrancar as portas, abrir o frunk, a mala, as janelas ou o teto de abrir, ligar o carro à distância e acionar o HomeLink exigem um PIN de 4 a 8 dígitos. **Sem PIN definido, estes comandos ficam bloqueados.** Define-o em *Configurar*, nas opções da integração. Cinco PIN errados bloqueiam estes comandos durante 5 minutos.
+Destrancar as portas, abrir o frunk, a mala, as janelas ou o teto de abrir, ligar o carro à distância e acionar o HomeLink exigem um PIN de 4 a 8 dígitos. **Sem PIN definido, estes comandos ficam bloqueados.** Define-o em *Configurar*, nas opções da integração. Cinco PIN errados bloqueiam estes comandos durante 5 minutos, e cada novo bloqueio dura o dobro do anterior, até uma hora.
 
 Ao destrancar, o painel pede o código. As coberturas do Home Assistant não têm campo para código, por isso usa a ação própria:
 

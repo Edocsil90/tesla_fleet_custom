@@ -378,6 +378,14 @@ async def test_bluetooth(
     field = "bluetooth_url"
     for url in ("http://8.8.8.8:8080", "ftp://x", "http://x:8080/path"):
         assert (await submit(url))["errors"] == {field: "invalid_bluetooth_url"}
+    with patch.object(
+        hass.loop,
+        "getaddrinfo",
+        return_value=[(2, 1, 6, "", ("8.8.8.8", 8080))],
+    ):
+        # Public addresses hidden behind a name or another notation.
+        for url in ("http://proxy.example.com:8080", "http://134744072:8080"):
+            assert (await submit(url))["errors"] == {field: "invalid_bluetooth_url"}
     result = await submit("http://127.0.0.1:1")
     assert result["errors"] == {field: "bluetooth_unreachable"}
     result = await submit(f"{bluetooth.url}/")

@@ -16,7 +16,7 @@ Só a versão mais recente recebe correções de segurança.
 
 1. Descarrega o `tesla_auth` apenas das [releases oficiais](https://github.com/Edocsil90/tesla_auth/releases/latest).
 2. Executa-o num computador de confiança e confirma que a página de login é `auth.tesla.com`.
-3. Copia o refresh token com o botão **Copy** e cola-o diretamente no Home Assistant.
+3. Copia o refresh token com o botão **Copiar** (**Copy** em inglês) e cola-o diretamente no Home Assistant.
 4. Limpa a área de transferência. Não guardes o token em ficheiros, notas, conversas ou capturas de ecrã.
 5. Não partilhes a saída de `--debug` nem de `--print`.
 
@@ -36,7 +36,7 @@ O refresh token dá acesso à tua conta. Trata-o como a palavra-passe.
 - **Validação:** tipos, limites e tamanho de cada resposta são verificados. Um valor inválido é ignorado.
 - **Registo e diagnósticos:** tokens, VIN, PIN e coordenadas são substituídos por `***REDACTED***`.
 - **Proxy Bluetooth:** nunca recebe tokens, e só são aceites endereços locais.
-- **PIN:** guardado apenas como hash scrypt com sal. Sem PIN, os comandos de acesso físico ficam bloqueados, e cinco erros bloqueiam-nos durante 5 minutos.
+- **PIN:** guardado apenas como hash scrypt com sal. Sem PIN, os comandos de acesso físico ficam bloqueados, e cinco erros bloqueiam-nos durante 5 minutos. Cada novo bloqueio dura o dobro, até uma hora.
 - **Lista fechada de comandos:** o cliente só consegue enviar os comandos definidos no código.
 
 ## O que não consegue proteger
@@ -58,4 +58,4 @@ O refresh token dá acesso à tua conta. Trata-o como a palavra-passe.
 
 ## Auditoria automática
 
-Cada push e pull request passa pelo Bandit e pelo Ruff. O Dependabot mantém as ferramentas e as actions atualizadas.
+Cada push e pull request passa pelos testes, pelo Bandit e pelo Ruff. O Dependabot mantém as ferramentas e as actions atualizadas.
