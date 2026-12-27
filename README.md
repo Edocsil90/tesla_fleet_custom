@@ -156,3 +156,7 @@ ruff check . && ruff format --check .
 bandit -r custom_components
 pytest
 ```
+
+## Licença
+
+[MIT](LICENSE)
