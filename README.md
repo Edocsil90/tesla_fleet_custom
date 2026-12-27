@@ -1,3 +1,5 @@
+<img src="custom_components/tesla_fleet_custom/brand/icon.png" alt="" width="96" align="right">
+
 # Tesla Fleet Custom
 
 Integração para o Home Assistant que lê e controla veículos Tesla. Basta um refresh token do [tesla_auth](https://github.com/Edocsil90/tesla_auth): **não precisas de conta de developer na Tesla**.
