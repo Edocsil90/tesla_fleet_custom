@@ -1,0 +1,567 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ligar o teu Tesla",
+        "description": "De onde vêm os teus tokens?",
+        "menu_options": {
+          "owner": "tesla_auth (recomendado)",
+          "fleet": "A minha própria app da Fleet API"
+        },
+        "menu_option_descriptions": {
+          "owner": "Não precisa de conta de developer.",
+          "fleet": "Precisa de uma app registada em developer.tesla.com."
+        }
+      },
+      "owner": {
+        "title": "Tokens do tesla_auth",
+        "description": "Abre o tesla_auth no teu computador, inicia sessão e cola aqui o refresh token.",
+        "data": {
+          "refresh_token": "Refresh token",
+          "access_token": "Access token (opcional)"
+        },
+        "data_description": {
+          "refresh_token": "Criado com o tesla_auth. Dá acesso ao teu carro, por isso trata-o como uma palavra-passe."
+        }
+      },
+      "fleet": {
+        "title": "Fleet API",
+        "data": {
+          "region": "Região",
+          "client_id": "Client ID",
+          "refresh_token": "Refresh token",
+          "access_token": "Access token (opcional)",
+          "proxy_url": "URL do Tesla HTTP Proxy",
+          "proxy_ca_cert": "Certificado CA do proxy",
+          "proxy_reads": "Ler também os dados através do proxy"
+        },
+        "data_description": {
+          "client_id": "O client ID da tua app em developer.tesla.com.",
+          "refresh_token": "Emitido para este client ID.",
+          "proxy_url": "Opcional. Os comandos são enviados para aqui para serem assinados, por exemplo https://localhost:4443. Só é aceite HTTPS.",
+          "proxy_ca_cert": "Caminho do ficheiro do certificado tal como o Home Assistant o vê, por exemplo /ssl/tesla-proxy.pem. Necessário com um proxy autoassinado."
+        }
+      },
+      "reauth_confirm": {
+        "title": "É necessária nova autenticação",
+        "description": "A Tesla já não aceita os tokens guardados. Cria novos com o mesmo client ID.",
+        "data": {
+          "refresh_token": "Refresh token",
+          "access_token": "Access token (opcional)"
+        },
+        "data_description": {
+          "refresh_token": "Criado com o tesla_auth. Dá acesso ao teu carro, por isso trata-o como uma palavra-passe."
+        }
+      },
+      "reconfigure": {
+        "title": "Alterar a ligação",
+        "data": {
+          "refresh_token": "Novo refresh token (opcional)",
+          "region": "API",
+          "client_id": "Client ID",
+          "proxy_url": "URL do Tesla HTTP Proxy",
+          "proxy_ca_cert": "Certificado CA do proxy",
+          "proxy_reads": "Ler também os dados através do proxy"
+        },
+        "data_description": {
+          "refresh_token": "Deixa vazio para manter a autenticação atual.",
+          "region": "Os tokens do tesla_auth só funcionam com a Owner API. Europa e América do Norte precisam de tokens da tua própria app em developer.tesla.com.",
+          "client_id": "ownerapi para tokens do tesla_auth, caso contrário o client ID da tua app.",
+          "proxy_url": "Opcional. Os comandos são enviados para aqui para serem assinados, por exemplo https://localhost:4443. Só é aceite HTTPS.",
+          "proxy_ca_cert": "Caminho do ficheiro do certificado tal como o Home Assistant o vê, por exemplo /ssl/tesla-proxy.pem. Necessário com um proxy autoassinado."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "A Tesla rejeitou o refresh token. Cria um novo.",
+      "cannot_connect": "Não foi possível ligar à Tesla. Tenta mais tarde.",
+      "rate_limited": "Demasiados pedidos. Espera alguns minutos.",
+      "region_refused": "A Tesla recusou o acesso. Confirma a região e se a tua app está registada nela.",
+      "fleet_needs_client_id": "A Fleet API não aceita tokens ownerapi. Para tokens do tesla_auth, escolhe tesla_auth no primeiro passo.",
+      "owner_api_refused": "A Tesla recusou este token. Cria um novo com o tesla_auth e tenta outra vez.",
+      "no_vehicles": "Não há carros nesta conta.",
+      "invalid_proxy_url": "Indica um endereço como https://localhost:4443, sem caminho nem credenciais.",
+      "invalid_ca_cert": "Este ficheiro não pode ser lido ou não é um certificado.",
+      "proxy_certificate": "O certificado do proxy não é de confiança, ou foi emitido para outro nome de host.",
+      "proxy_unreachable": "O proxy não responde.",
+      "token_needed_for_client_id": "Outro client ID precisa do seu próprio refresh token."
+    },
+    "abort": {
+      "already_configured": "Um dos carros desta conta já está configurado.",
+      "wrong_account": "Estes tokens pertencem a uma conta com outros carros.",
+      "reauth_successful": "Os novos tokens foram guardados.",
+      "reconfigure_successful": "A ligação foi alterada."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opções",
+        "data": {
+          "scan_interval": "Intervalo normal",
+          "active_interval": "Intervalo em condução ou carregamento",
+          "sleep_window": "Janela de sono",
+          "wake_on_start": "Acordar o carro no arranque do Home Assistant",
+          "bluetooth_url": "URL do proxy Bluetooth (TeslaBleHttpProxy)",
+          "pin": "Novo PIN",
+          "remove_pin": "Remover o PIN",
+          "mqtt_enabled": "Atualizações em tempo real do TeslaMate (MQTT)",
+          "mqtt_prefix": "Prefixo MQTT",
+          "mqtt_car_id": "ID do carro no TeslaMate"
+        },
+        "data_description": {
+          "sleep_window": "Durante quanto tempo um carro inativo é deixado em paz para poder adormecer. 0 desativa.",
+          "bluetooth_url": "Opcional, por exemplo http://192.168.1.20:8080. Envia comandos assinados por Bluetooth, sem conta de developer.",
+          "pin": "4 a 8 dígitos. Necessário para destrancar as portas, abrir o frunk, a mala, as janelas ou o teto de abrir, ligar o carro à distância e abrir a garagem. Deixa vazio para manter o PIN atual.",
+          "remove_pin": "Sem PIN, esses comandos ficam bloqueados.",
+          "mqtt_prefix": "teslamate, ou teslamate/NAMESPACE se o TeslaMate usar MQTT_NAMESPACE.",
+          "mqtt_car_id": "0 encontra o carro pelo VIN. Indica o número só se a tua versão do TeslaMate não publicar o VIN."
+        }
+      }
+    },
+    "error": {
+      "invalid_pin": "O PIN tem de ter 4 a 8 dígitos.",
+      "pin_conflict": "Indica um novo PIN ou remove-o, não ambos.",
+      "invalid_prefix": "O prefixo não pode estar vazio nem conter + ou #.",
+      "car_id_needs_single_car": "Com vários carros, este valor tem de ser 0.",
+      "invalid_bluetooth_url": "Indica um endereço local como http://192.168.1.20:8080.",
+      "bluetooth_unreachable": "O TeslaBleHttpProxy não responde neste endereço."
+    }
+  },
+  "selector": {
+    "region": {
+      "options": {
+        "owner": "Owner API (tokens do tesla_auth)",
+        "eu": "Fleet API: Europa, Médio Oriente e África",
+        "na": "Fleet API: América do Norte e Ásia-Pacífico"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery_level": {
+        "name": "Bateria"
+      },
+      "usable_battery_level": {
+        "name": "Bateria utilizável"
+      },
+      "rated_range": {
+        "name": "Autonomia nominal"
+      },
+      "estimated_range": {
+        "name": "Autonomia estimada"
+      },
+      "ideal_range": {
+        "name": "Autonomia ideal"
+      },
+      "charger_power": {
+        "name": "Potência de carregamento"
+      },
+      "charge_rate": {
+        "name": "Ritmo de carregamento"
+      },
+      "charger_current": {
+        "name": "Corrente de carregamento"
+      },
+      "charger_voltage": {
+        "name": "Tensão de carregamento"
+      },
+      "charge_energy_added": {
+        "name": "Energia carregada"
+      },
+      "time_to_full_charge": {
+        "name": "Tempo até carga completa"
+      },
+      "charge_limit": {
+        "name": "Limite de carga"
+      },
+      "inside_temperature": {
+        "name": "Temperatura interior"
+      },
+      "outside_temperature": {
+        "name": "Temperatura exterior"
+      },
+      "odometer": {
+        "name": "Odómetro"
+      },
+      "speed": {
+        "name": "Velocidade"
+      },
+      "power": {
+        "name": "Potência"
+      },
+      "tire_pressure_front_left": {
+        "name": "Pressão pneu dianteiro esquerdo"
+      },
+      "tire_pressure_front_right": {
+        "name": "Pressão pneu dianteiro direito"
+      },
+      "tire_pressure_rear_left": {
+        "name": "Pressão pneu traseiro esquerdo"
+      },
+      "tire_pressure_rear_right": {
+        "name": "Pressão pneu traseiro direito"
+      },
+      "route_time_to_arrival": {
+        "name": "Tempo até à chegada"
+      },
+      "route_distance_to_arrival": {
+        "name": "Distância até à chegada"
+      },
+      "software_version": {
+        "name": "Versão do software"
+      },
+      "charging_state": {
+        "name": "Estado do carregamento",
+        "state": {
+          "disconnected": "Desligado",
+          "no_power": "Sem energia",
+          "starting": "A iniciar",
+          "charging": "A carregar",
+          "complete": "Concluído",
+          "stopped": "Parado"
+        }
+      },
+      "gear": {
+        "name": "Mudança",
+        "state": {
+          "p": "P",
+          "r": "R",
+          "n": "N",
+          "d": "D"
+        }
+      },
+      "last_update": {
+        "name": "Última atualização dos dados"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "Online"
+      },
+      "asleep": {
+        "name": "A dormir"
+      },
+      "charge_cable": {
+        "name": "Cabo de carregamento"
+      },
+      "charging": {
+        "name": "A carregar"
+      },
+      "parking_brake": {
+        "name": "Travão de estacionamento"
+      },
+      "user_present": {
+        "name": "Utilizador presente"
+      },
+      "door_driver_front": {
+        "name": "Porta dianteira do condutor"
+      },
+      "door_driver_rear": {
+        "name": "Porta traseira do lado do condutor"
+      },
+      "door_passenger_front": {
+        "name": "Porta dianteira do passageiro"
+      },
+      "door_passenger_rear": {
+        "name": "Porta traseira do lado do passageiro"
+      },
+      "scheduled_charging": {
+        "name": "Carregamento agendado",
+        "state_attributes": {
+          "start_time": {
+            "name": "Hora de início"
+          }
+        }
+      },
+      "scheduled_departure": {
+        "name": "Partida agendada",
+        "state_attributes": {
+          "departure_time": {
+            "name": "Hora de partida"
+          }
+        }
+      }
+    },
+    "climate": {
+      "climate": {
+        "name": "Climatização",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "none": "Normal",
+              "defrost": "Descongelar",
+              "keep": "Manter",
+              "dog": "Cão",
+              "camp": "Campismo"
+            }
+          }
+        }
+      }
+    },
+    "lock": {
+      "doors": {
+        "name": "Portas"
+      },
+      "charge_port_latch": {
+        "name": "Trinco da porta de carregamento"
+      }
+    },
+    "cover": {
+      "frunk": {
+        "name": "Frunk"
+      },
+      "trunk": {
+        "name": "Mala traseira"
+      },
+      "charge_port": {
+        "name": "Porta de carregamento"
+      },
+      "windows": {
+        "name": "Janelas"
+      },
+      "sun_roof": {
+        "name": "Teto de abrir"
+      }
+    },
+    "switch": {
+      "charging": {
+        "name": "Carregamento"
+      },
+      "sentry_mode": {
+        "name": "Modo Sentinela"
+      },
+      "steering_wheel_heater": {
+        "name": "Volante aquecido"
+      },
+      "valet_mode": {
+        "name": "Modo Valet"
+      },
+      "polling": {
+        "name": "Polling ativo"
+      }
+    },
+    "button": {
+      "wake_up": {
+        "name": "Acordar"
+      },
+      "honk_horn": {
+        "name": "Buzinar"
+      },
+      "flash_lights": {
+        "name": "Piscar luzes"
+      },
+      "refresh": {
+        "name": "Atualizar dados"
+      }
+    },
+    "device_tracker": {
+      "location": {
+        "name": "Localização",
+        "state_attributes": {
+          "heading": {
+            "name": "Direção"
+          }
+        }
+      },
+      "route_destination": {
+        "name": "Destino da rota",
+        "state_attributes": {
+          "destination": {
+            "name": "Destino"
+          }
+        }
+      }
+    },
+    "select": {
+      "seat_front_left": {
+        "name": "Banco dianteiro esquerdo",
+        "state": {
+          "off": "Desligado",
+          "low": "Baixo",
+          "medium": "Médio",
+          "high": "Alto",
+          "auto": "Automático",
+          "cool_low": "Frio baixo",
+          "cool_medium": "Frio médio",
+          "cool_high": "Frio alto"
+        }
+      },
+      "seat_front_right": {
+        "name": "Banco dianteiro direito",
+        "state": {
+          "off": "Desligado",
+          "low": "Baixo",
+          "medium": "Médio",
+          "high": "Alto",
+          "auto": "Automático",
+          "cool_low": "Frio baixo",
+          "cool_medium": "Frio médio",
+          "cool_high": "Frio alto"
+        }
+      },
+      "seat_rear_left": {
+        "name": "Banco traseiro esquerdo",
+        "state": {
+          "off": "Desligado",
+          "low": "Baixo",
+          "medium": "Médio",
+          "high": "Alto"
+        }
+      },
+      "seat_rear_center": {
+        "name": "Banco traseiro central",
+        "state": {
+          "off": "Desligado",
+          "low": "Baixo",
+          "medium": "Médio",
+          "high": "Alto"
+        }
+      },
+      "seat_rear_right": {
+        "name": "Banco traseiro direito",
+        "state": {
+          "off": "Desligado",
+          "low": "Baixo",
+          "medium": "Médio",
+          "high": "Alto"
+        }
+      },
+      "seat_third_row_left": {
+        "name": "Banco da terceira fila esquerdo",
+        "state": {
+          "off": "Desligado",
+          "low": "Baixo",
+          "medium": "Médio",
+          "high": "Alto"
+        }
+      },
+      "seat_third_row_right": {
+        "name": "Banco da terceira fila direito",
+        "state": {
+          "off": "Desligado",
+          "low": "Baixo",
+          "medium": "Médio",
+          "high": "Alto"
+        }
+      },
+      "steering_wheel_level": {
+        "name": "Nível do volante aquecido",
+        "state": {
+          "off": "Desligado",
+          "low": "Baixo",
+          "high": "Alto",
+          "auto": "Automático"
+        }
+      },
+      "cabin_overheat_protection": {
+        "name": "Proteção contra sobreaquecimento",
+        "state": {
+          "off": "Desligado",
+          "fan_only": "Só ventilação",
+          "on": "Ligado"
+        }
+      }
+    },
+    "number": {
+      "charge_limit": {
+        "name": "Limite de carga"
+      },
+      "charging_current": {
+        "name": "Corrente de carregamento"
+      }
+    },
+    "update": {
+      "software_update": {
+        "name": "Atualização de software"
+      }
+    }
+  },
+  "exceptions": {
+    "pin_not_configured": {
+      "message": "Este comando está bloqueado até definires um PIN nas opções do Tesla Fleet Custom."
+    },
+    "pin_required": {
+      "message": "Este comando precisa do PIN. Para abrir, usa a ação tesla_fleet_custom.open_with_pin; para destrancar, indica o PIN como código."
+    },
+    "pin_invalid": {
+      "message": "PIN errado."
+    },
+    "pin_locked_out": {
+      "message": "Demasiados PIN errados. Tenta novamente dentro de {seconds} segundos."
+    },
+    "auth_failed": {
+      "message": "A Tesla rejeitou a autenticação. Indica um novo refresh token."
+    },
+    "signing_required": {
+      "message": "Este carro só aceita este comando se for assinado. Configura o TeslaBleHttpProxy nas opções do Tesla Fleet Custom; não precisa de conta de developer. Se já está configurado, não suporta este comando."
+    },
+    "vehicle_unavailable": {
+      "message": "Não é possível contactar o carro: {error}"
+    },
+    "command_refused": {
+      "message": "O carro recusou o comando: {error}"
+    },
+    "request_failed": {
+      "message": "O pedido à Tesla falhou: {error}"
+    },
+    "access_refused": {
+      "message": "A Tesla recusa o acesso a esta conta: {error}"
+    },
+    "invalid_ca_cert": {
+      "message": "Não é possível ler o certificado CA do proxy."
+    },
+    "latch_locks_itself": {
+      "message": "O trinco fecha sozinho quando se liga um cabo. Não pode ser trancado remotamente."
+    },
+    "trunk_state_unknown": {
+      "message": "O carro não indica se a mala está aberta, por isso não foi movida."
+    },
+    "car_not_found": {
+      "message": "O dispositivo escolhido não é um carro do Tesla Fleet Custom."
+    },
+    "homelink_not_nearby": {
+      "message": "O carro não está perto de um dispositivo HomeLink programado."
+    }
+  },
+  "services": {
+    "open_with_pin": {
+      "name": "Abrir com PIN",
+      "description": "Abre o frunk, a mala, as janelas ou o teto de abrir depois de verificar o PIN.",
+      "fields": {
+        "pin": {
+          "name": "PIN",
+          "description": "O PIN definido nas opções do Tesla Fleet Custom."
+        }
+      }
+    },
+    "remote_start": {
+      "name": "Ligar à distância",
+      "description": "Permite conduzir durante dois minutos sem chave, depois de verificar o PIN.",
+      "fields": {
+        "device_id": {
+          "name": "Carro",
+          "description": "O carro que recebe o comando."
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "O PIN definido nas opções do Tesla Fleet Custom."
+        }
+      }
+    },
+    "trigger_homelink": {
+      "name": "Acionar o HomeLink",
+      "description": "Abre ou fecha a garagem através do carro, depois de verificar o PIN. O carro tem de estar perto.",
+      "fields": {
+        "device_id": {
+          "name": "Carro",
+          "description": "O carro que recebe o comando."
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "O PIN definido nas opções do Tesla Fleet Custom."
+        }
+      }
+    }
+  }
+}

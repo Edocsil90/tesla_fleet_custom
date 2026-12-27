@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+
+# Never commit credentials
+.env
+.env.*
+*.key
+*.pem
+*token*.json
+*token*.txt
+secrets.yaml
+
+# Home Assistant development instance
+/config/
+.storage/
+home-assistant.log*
+home-assistant_v2.db*
+
+# Editors and systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

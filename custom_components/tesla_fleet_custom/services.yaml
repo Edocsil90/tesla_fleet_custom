@@ -1,0 +1,25 @@
+open_with_pin:
+  target:
+    entity:
+      integration: tesla_fleet_custom
+      domain: cover
+  fields:
+    pin: &pin
+      required: true
+      selector:
+        text:
+          type: password
+
+remote_start:
+  fields:
+    device_id: &device_id
+      required: true
+      selector:
+        device:
+          integration: tesla_fleet_custom
+    pin: *pin
+
+trigger_homelink:
+  fields:
+    device_id: *device_id
+    pin: *pin

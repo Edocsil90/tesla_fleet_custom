@@ -1,0 +1,567 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect your Tesla",
+        "description": "Where do your tokens come from?",
+        "menu_options": {
+          "owner": "tesla_auth (recommended)",
+          "fleet": "My own Fleet API app"
+        },
+        "menu_option_descriptions": {
+          "owner": "No developer account needed.",
+          "fleet": "Needs an app registered at developer.tesla.com."
+        }
+      },
+      "owner": {
+        "title": "Tokens from tesla_auth",
+        "description": "Open tesla_auth on your computer, log in, and paste the refresh token here.",
+        "data": {
+          "refresh_token": "Refresh token",
+          "access_token": "Access token (optional)"
+        },
+        "data_description": {
+          "refresh_token": "Created with tesla_auth. It gives access to your car, so treat it like a password."
+        }
+      },
+      "fleet": {
+        "title": "Fleet API",
+        "data": {
+          "region": "Region",
+          "client_id": "Client ID",
+          "refresh_token": "Refresh token",
+          "access_token": "Access token (optional)",
+          "proxy_url": "Tesla HTTP Proxy URL",
+          "proxy_ca_cert": "CA certificate of the proxy",
+          "proxy_reads": "Read data through the proxy too"
+        },
+        "data_description": {
+          "client_id": "The client ID of your app at developer.tesla.com.",
+          "refresh_token": "Issued to this client ID.",
+          "proxy_url": "Optional. Commands are sent here to be signed, for example https://localhost:4443. Only HTTPS is accepted.",
+          "proxy_ca_cert": "Path of the certificate file as Home Assistant sees it, for example /ssl/tesla-proxy.pem. Needed for a self-signed proxy."
+        }
+      },
+      "reauth_confirm": {
+        "title": "New login needed",
+        "description": "Tesla no longer accepts the saved tokens. Create new ones with the same client ID.",
+        "data": {
+          "refresh_token": "Refresh token",
+          "access_token": "Access token (optional)"
+        },
+        "data_description": {
+          "refresh_token": "Created with tesla_auth. It gives access to your car, so treat it like a password."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the connection",
+        "data": {
+          "refresh_token": "New refresh token (optional)",
+          "region": "API",
+          "client_id": "Client ID",
+          "proxy_url": "Tesla HTTP Proxy URL",
+          "proxy_ca_cert": "CA certificate of the proxy",
+          "proxy_reads": "Read data through the proxy too"
+        },
+        "data_description": {
+          "refresh_token": "Leave empty to keep the current login.",
+          "region": "Tokens from tesla_auth only work with the Owner API. Europe and North America need tokens from your own app at developer.tesla.com.",
+          "client_id": "ownerapi for tokens from tesla_auth, otherwise the client ID of your app.",
+          "proxy_url": "Optional. Commands are sent here to be signed, for example https://localhost:4443. Only HTTPS is accepted.",
+          "proxy_ca_cert": "Path of the certificate file as Home Assistant sees it, for example /ssl/tesla-proxy.pem. Needed for a self-signed proxy."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Tesla rejected the refresh token. Create a new one.",
+      "cannot_connect": "Could not connect to Tesla. Try again later.",
+      "rate_limited": "Too many requests. Wait a few minutes.",
+      "region_refused": "Tesla refused the access. Check the region, and that your app is registered there.",
+      "fleet_needs_client_id": "The Fleet API does not accept ownerapi tokens. For tokens from tesla_auth, choose tesla_auth in the first step.",
+      "owner_api_refused": "Tesla refused this token. Create a new one with tesla_auth and try again.",
+      "no_vehicles": "There are no cars in this account.",
+      "invalid_proxy_url": "Enter an address such as https://localhost:4443, without a path or credentials.",
+      "invalid_ca_cert": "This file cannot be read or is not a certificate.",
+      "proxy_certificate": "The certificate of the proxy is not trusted, or it was issued for another host name.",
+      "proxy_unreachable": "The proxy does not answer.",
+      "token_needed_for_client_id": "Another client ID needs its own refresh token."
+    },
+    "abort": {
+      "already_configured": "One of the cars of this account is already set up.",
+      "wrong_account": "These tokens belong to an account with other cars.",
+      "reauth_successful": "The new tokens have been saved.",
+      "reconfigure_successful": "The connection has been changed."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "scan_interval": "Normal interval",
+          "active_interval": "Interval while driving or charging",
+          "sleep_window": "Sleep window",
+          "wake_on_start": "Wake the car up when Home Assistant starts",
+          "bluetooth_url": "Bluetooth proxy URL (TeslaBleHttpProxy)",
+          "pin": "New PIN",
+          "remove_pin": "Remove the PIN",
+          "mqtt_enabled": "Live updates from TeslaMate (MQTT)",
+          "mqtt_prefix": "MQTT prefix",
+          "mqtt_car_id": "TeslaMate car ID"
+        },
+        "data_description": {
+          "sleep_window": "How long an idle car is left alone so that it can fall asleep. 0 turns this off.",
+          "bluetooth_url": "Optional, for example http://192.168.1.20:8080. Sends signed commands over Bluetooth, without a developer account.",
+          "pin": "4 to 8 digits. Needed to unlock the doors, to open the frunk, trunk, windows or sunroof, to start the car remotely and to open the garage. Leave empty to keep the current PIN.",
+          "remove_pin": "Without a PIN those commands stay blocked.",
+          "mqtt_prefix": "teslamate, or teslamate/NAMESPACE if TeslaMate uses MQTT_NAMESPACE.",
+          "mqtt_car_id": "0 finds the car by its VIN. Enter the number only if your TeslaMate version does not publish the VIN."
+        }
+      }
+    },
+    "error": {
+      "invalid_pin": "The PIN must have 4 to 8 digits.",
+      "pin_conflict": "Enter a new PIN or remove it, not both.",
+      "invalid_prefix": "The prefix must not be empty or contain + or #.",
+      "car_id_needs_single_car": "With several cars this must be 0.",
+      "invalid_bluetooth_url": "Enter a local address such as http://192.168.1.20:8080.",
+      "bluetooth_unreachable": "TeslaBleHttpProxy does not answer at this address."
+    }
+  },
+  "selector": {
+    "region": {
+      "options": {
+        "owner": "Owner API (tokens from tesla_auth)",
+        "eu": "Fleet API: Europe, Middle East and Africa",
+        "na": "Fleet API: North America and Asia-Pacific"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery_level": {
+        "name": "Battery"
+      },
+      "usable_battery_level": {
+        "name": "Usable battery"
+      },
+      "rated_range": {
+        "name": "Rated range"
+      },
+      "estimated_range": {
+        "name": "Estimated range"
+      },
+      "ideal_range": {
+        "name": "Ideal range"
+      },
+      "charger_power": {
+        "name": "Charger power"
+      },
+      "charge_rate": {
+        "name": "Charge rate"
+      },
+      "charger_current": {
+        "name": "Charger current"
+      },
+      "charger_voltage": {
+        "name": "Charger voltage"
+      },
+      "charge_energy_added": {
+        "name": "Charge energy added"
+      },
+      "time_to_full_charge": {
+        "name": "Time to full charge"
+      },
+      "charge_limit": {
+        "name": "Charge limit"
+      },
+      "inside_temperature": {
+        "name": "Inside temperature"
+      },
+      "outside_temperature": {
+        "name": "Outside temperature"
+      },
+      "odometer": {
+        "name": "Odometer"
+      },
+      "speed": {
+        "name": "Speed"
+      },
+      "power": {
+        "name": "Power"
+      },
+      "tire_pressure_front_left": {
+        "name": "Tire pressure front left"
+      },
+      "tire_pressure_front_right": {
+        "name": "Tire pressure front right"
+      },
+      "tire_pressure_rear_left": {
+        "name": "Tire pressure rear left"
+      },
+      "tire_pressure_rear_right": {
+        "name": "Tire pressure rear right"
+      },
+      "route_time_to_arrival": {
+        "name": "Time to arrival"
+      },
+      "route_distance_to_arrival": {
+        "name": "Distance to arrival"
+      },
+      "software_version": {
+        "name": "Software version"
+      },
+      "charging_state": {
+        "name": "Charging state",
+        "state": {
+          "disconnected": "Disconnected",
+          "no_power": "No power",
+          "starting": "Starting",
+          "charging": "Charging",
+          "complete": "Complete",
+          "stopped": "Stopped"
+        }
+      },
+      "gear": {
+        "name": "Gear",
+        "state": {
+          "p": "P",
+          "r": "R",
+          "n": "N",
+          "d": "D"
+        }
+      },
+      "last_update": {
+        "name": "Last data update"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "Online"
+      },
+      "asleep": {
+        "name": "Asleep"
+      },
+      "charge_cable": {
+        "name": "Charge cable"
+      },
+      "charging": {
+        "name": "Charging"
+      },
+      "parking_brake": {
+        "name": "Parking brake"
+      },
+      "user_present": {
+        "name": "User present"
+      },
+      "door_driver_front": {
+        "name": "Driver front door"
+      },
+      "door_driver_rear": {
+        "name": "Driver rear door"
+      },
+      "door_passenger_front": {
+        "name": "Passenger front door"
+      },
+      "door_passenger_rear": {
+        "name": "Passenger rear door"
+      },
+      "scheduled_charging": {
+        "name": "Scheduled charging",
+        "state_attributes": {
+          "start_time": {
+            "name": "Start time"
+          }
+        }
+      },
+      "scheduled_departure": {
+        "name": "Scheduled departure",
+        "state_attributes": {
+          "departure_time": {
+            "name": "Departure time"
+          }
+        }
+      }
+    },
+    "climate": {
+      "climate": {
+        "name": "Climate",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "none": "Normal",
+              "defrost": "Defrost",
+              "keep": "Keep",
+              "dog": "Dog",
+              "camp": "Camp"
+            }
+          }
+        }
+      }
+    },
+    "lock": {
+      "doors": {
+        "name": "Doors"
+      },
+      "charge_port_latch": {
+        "name": "Charge port latch"
+      }
+    },
+    "cover": {
+      "frunk": {
+        "name": "Frunk"
+      },
+      "trunk": {
+        "name": "Trunk"
+      },
+      "charge_port": {
+        "name": "Charge port"
+      },
+      "windows": {
+        "name": "Windows"
+      },
+      "sun_roof": {
+        "name": "Sunroof"
+      }
+    },
+    "switch": {
+      "charging": {
+        "name": "Charging"
+      },
+      "sentry_mode": {
+        "name": "Sentry mode"
+      },
+      "steering_wheel_heater": {
+        "name": "Heated steering wheel"
+      },
+      "valet_mode": {
+        "name": "Valet mode"
+      },
+      "polling": {
+        "name": "Polling"
+      }
+    },
+    "button": {
+      "wake_up": {
+        "name": "Wake up"
+      },
+      "honk_horn": {
+        "name": "Honk horn"
+      },
+      "flash_lights": {
+        "name": "Flash lights"
+      },
+      "refresh": {
+        "name": "Refresh data"
+      }
+    },
+    "device_tracker": {
+      "location": {
+        "name": "Location",
+        "state_attributes": {
+          "heading": {
+            "name": "Heading"
+          }
+        }
+      },
+      "route_destination": {
+        "name": "Route destination",
+        "state_attributes": {
+          "destination": {
+            "name": "Destination"
+          }
+        }
+      }
+    },
+    "select": {
+      "seat_front_left": {
+        "name": "Seat front left",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High",
+          "auto": "Auto",
+          "cool_low": "Cool low",
+          "cool_medium": "Cool medium",
+          "cool_high": "Cool high"
+        }
+      },
+      "seat_front_right": {
+        "name": "Seat front right",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High",
+          "auto": "Auto",
+          "cool_low": "Cool low",
+          "cool_medium": "Cool medium",
+          "cool_high": "Cool high"
+        }
+      },
+      "seat_rear_left": {
+        "name": "Seat rear left",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "seat_rear_center": {
+        "name": "Seat rear center",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "seat_rear_right": {
+        "name": "Seat rear right",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "seat_third_row_left": {
+        "name": "Seat third row left",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "seat_third_row_right": {
+        "name": "Seat third row right",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "steering_wheel_level": {
+        "name": "Steering wheel heating level",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "high": "High",
+          "auto": "Auto"
+        }
+      },
+      "cabin_overheat_protection": {
+        "name": "Cabin overheat protection",
+        "state": {
+          "off": "Off",
+          "fan_only": "Fan only",
+          "on": "On"
+        }
+      }
+    },
+    "number": {
+      "charge_limit": {
+        "name": "Charge limit"
+      },
+      "charging_current": {
+        "name": "Charging current"
+      }
+    },
+    "update": {
+      "software_update": {
+        "name": "Software update"
+      }
+    }
+  },
+  "exceptions": {
+    "pin_not_configured": {
+      "message": "This command is blocked until you set a PIN in the options of Tesla Fleet Custom."
+    },
+    "pin_required": {
+      "message": "This command needs the PIN. For covers, use the action tesla_fleet_custom.open_with_pin; for the door lock, enter the PIN as the code."
+    },
+    "pin_invalid": {
+      "message": "Wrong PIN."
+    },
+    "pin_locked_out": {
+      "message": "Too many wrong PINs. Try again in {seconds} seconds."
+    },
+    "auth_failed": {
+      "message": "Tesla rejected the login. Enter a new refresh token."
+    },
+    "signing_required": {
+      "message": "This car only accepts this command if it is signed. Set up TeslaBleHttpProxy in the options of Tesla Fleet Custom; it needs no developer account. If it is already set up, it does not support this command."
+    },
+    "vehicle_unavailable": {
+      "message": "The car cannot be reached: {error}"
+    },
+    "command_refused": {
+      "message": "The car refused the command: {error}"
+    },
+    "request_failed": {
+      "message": "The request to Tesla failed: {error}"
+    },
+    "access_refused": {
+      "message": "Tesla refuses access to this account: {error}"
+    },
+    "invalid_ca_cert": {
+      "message": "The CA certificate of the proxy cannot be read."
+    },
+    "latch_locks_itself": {
+      "message": "The latch engages by itself when a cable is plugged in. It cannot be locked remotely."
+    },
+    "trunk_state_unknown": {
+      "message": "The car does not say whether the trunk is open, so it was not moved."
+    },
+    "car_not_found": {
+      "message": "The selected device is not a car of Tesla Fleet Custom."
+    },
+    "homelink_not_nearby": {
+      "message": "The car is not near a programmed HomeLink device."
+    }
+  },
+  "services": {
+    "open_with_pin": {
+      "name": "Open with PIN",
+      "description": "Opens the frunk, trunk, windows or sunroof after checking the PIN.",
+      "fields": {
+        "pin": {
+          "name": "PIN",
+          "description": "The PIN from the options of Tesla Fleet Custom."
+        }
+      }
+    },
+    "remote_start": {
+      "name": "Remote start",
+      "description": "Allows driving for two minutes without a key, after checking the PIN.",
+      "fields": {
+        "device_id": {
+          "name": "Car",
+          "description": "The car that gets the command."
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "The PIN from the options of Tesla Fleet Custom."
+        }
+      }
+    },
+    "trigger_homelink": {
+      "name": "Trigger HomeLink",
+      "description": "Opens or closes the garage through the car, after checking the PIN. The car must be close to it.",
+      "fields": {
+        "device_id": {
+          "name": "Car",
+          "description": "The car that gets the command."
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "The PIN from the options of Tesla Fleet Custom."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "domain": "tesla_fleet_custom",
+  "name": "Tesla Fleet Custom",
+  "after_dependencies": ["mqtt"],
+  "codeowners": ["@Edocsil90"],
+  "config_flow": true,
+  "documentation": "https://github.com/Edocsil90/tesla_fleet_custom",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Edocsil90/tesla_fleet_custom/issues",
+  "requirements": [],
+  "version": "2.0.0"
+}

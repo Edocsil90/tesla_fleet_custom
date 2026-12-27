@@ -1,0 +1,27 @@
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["A", "ASYNC", "B", "BLE", "C4", "D", "DTZ", "E", "F", "G", "I", "LOG", "N", "PERF", "PGH", "PIE", "PLC", "PLE", "PLW", "RET", "RUF", "S", "SIM", "T20", "TC004", "TRY004", "UP", "W"]
+ignore = [
+  "D203",    # conflicts with D211
+  "D213",    # conflicts with D212
+  "D107",    # covered by the class docstring
+  "TRY004",  # the parsers signal every invalid value with ValueError
+  "RUF009",  # the model fields are declared through a helper on purpose
+  "RUF012",  # Home Assistant defines _attr_* class attributes this way
+]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+combine-as-imports = true
+known-first-party = ["custom_components", "homeassistant"]
+section-order = ["future", "standard-library", "third-party", "first-party", "local-folder"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D", "S101", "S105", "S106", "S107"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
