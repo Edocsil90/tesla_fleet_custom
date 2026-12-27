@@ -4,7 +4,13 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # New versions are watched for a few days before they are used.
+    cooldown:
+      default-days: 7
   - package-ecosystem: pip
     directory: /.github
     schedule:
       interval: weekly
+    # New versions are watched for a few days before they are used.
+    cooldown:
+      default-days: 7

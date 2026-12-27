@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from abc import abstractmethod
+import time
 from typing import Any
 
 from homeassistant.components.cover import (
@@ -24,6 +25,9 @@ from .security import PinGuard
 PARALLEL_UPDATES = 1
 
 OPEN_AND_CLOSE = CoverEntityFeature.OPEN | CoverEntityFeature.CLOSE
+
+# A powered liftgate takes several seconds to open or close.
+TRUNK_MOVE_SECONDS = 15
 
 FRUNK = CoverEntityDescription(key="frunk", device_class=CoverDeviceClass.DOOR)
 TRUNK = CoverEntityDescription(key="trunk", device_class=CoverDeviceClass.DOOR)
@@ -115,6 +119,9 @@ class TeslaFrunk(TeslaCover):
 class TeslaTrunk(TeslaCover):
     """Rear trunk. One command toggles it, so the position is checked first."""
 
+    _moving_to_open: bool | None = None
+    _moving_until = 0.0
+
     @property
     def supported_features(self) -> CoverEntityFeature:
         """Allow closing only with a powered liftgate."""
@@ -140,6 +147,10 @@ class TeslaTrunk(TeslaCover):
         await self._async_move(to_open=False)
 
     async def _async_move(self, *, to_open: bool) -> None:
+        # Until it arrives the car reports the old position, and a second
+        # command would stop or reverse it halfway.
+        if self._moving_to_open is to_open and time.monotonic() < self._moving_until:
+            return
         snapshot = await self.coordinator.async_get_confirmed_data()
         if snapshot.body.trunk_open is None:
             raise HomeAssistantError(
@@ -152,6 +163,8 @@ class TeslaTrunk(TeslaCover):
             {"which_trunk": "rear"},
             expected={"body": {"trunk_open": to_open}},
         )
+        self._moving_to_open = to_open
+        self._moving_until = time.monotonic() + TRUNK_MOVE_SECONDS
 
 
 class TeslaChargePort(TeslaCover):

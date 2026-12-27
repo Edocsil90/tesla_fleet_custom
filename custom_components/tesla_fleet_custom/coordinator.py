@@ -275,22 +275,20 @@ class TeslaVehicleCoordinator(DataUpdateCoordinator[VehicleSnapshot]):
         self._schedule_forced_refresh()
 
     async def async_get_confirmed_data(self) -> VehicleSnapshot:
-        """Return data read from the car just now, waking it up if necessary."""
+        """Return data read from the car just now, waking it up if necessary.
+
+        It holds only what this answer contains. What the answer leaves out is
+        None, not the last known value, which may be old or come from MQTT.
+        """
         try:
             await self._async_ensure_online()
             payload = await self._client.async_get_vehicle_data(self.data.summary)
-        except TeslaApiError as err:
-            raise self._translate(err) from err
-        self._merge_api(payload)
-        return self.data
-
-    @callback
-    def _merge_api(self, payload: Mapping[str, Any]) -> None:
-        try:
+            confirmed = VehicleSnapshot(self.data.summary).merged_with_api(payload)
             self.data = self.data.merged_with_api(payload)
         except TeslaApiError as err:
             raise self._translate(err) from err
         self.async_update_listeners()
+        return confirmed
 
     async def _async_ensure_online(self) -> None:
         """Return once the car is online, or raise."""

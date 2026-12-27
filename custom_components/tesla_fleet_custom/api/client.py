@@ -10,10 +10,12 @@ Commands take one of three routes:
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Mapping
 from enum import StrEnum
 from ipaddress import ip_address
 import json
+import socket
 import ssl
 from typing import Any, Final
 from urllib.parse import quote
@@ -43,6 +45,7 @@ __all__ = [
     "Region",
     "TeslaFleetClient",
     "VehicleCommand",
+    "async_is_public",
     "create_proxy_ssl_context",
     "normalize_bluetooth_url",
     "normalize_proxy_url",
@@ -178,7 +181,7 @@ def normalize_bluetooth_url(value: str) -> str:
     """Validate the URL of TeslaBleHttpProxy and return its base.
 
     HTTP is fine here, because no token is ever sent to it. The proxy has no
-    login though, so a public address is refused.
+    login though, so a public address is refused. For names, see async_is_public.
     """
     url = _parse_base_url(value, ("http", "https"))
     try:
@@ -188,6 +191,24 @@ def normalize_bluetooth_url(value: str) -> str:
     if address.is_global:
         raise ValueError("public address")
     return str(url)
+
+
+async def async_is_public(url: str) -> bool:
+    """Return True if the host name in a URL belongs to a public address.
+
+    A name that cannot be resolved here is not refused: Home Assistant finds
+    names such as "proxy.local" in ways of its own, and the connection is
+    checked next anyway.
+    """
+    parsed = URL(url)
+    try:
+        infos = await asyncio.get_running_loop().getaddrinfo(
+            parsed.host, parsed.port, type=socket.SOCK_STREAM
+        )
+    except OSError:
+        return False
+    # Many devices at home also have a public IPv6 address.
+    return bool(infos) and all(ip_address(info[4][0]).is_global for info in infos)
 
 
 def normalize_proxy_url(value: str) -> str:

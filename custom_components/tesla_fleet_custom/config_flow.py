@@ -37,6 +37,7 @@ from .api import (
     TeslaRegionError,
     TokenSet,
     VehicleSummary,
+    async_is_public,
     normalize_bluetooth_url,
     normalize_proxy_url,
 )
@@ -469,6 +470,8 @@ class OptionsFlow(OptionsFlowWithReload):
             if bluetooth_url := new_options.pop(CONF_BLUETOOTH_URL, "").strip():
                 try:
                     bluetooth_url = normalize_bluetooth_url(bluetooth_url)
+                    if await async_is_public(bluetooth_url):
+                        raise ValueError("public address")
                     client = await async_create_client(
                         self.hass,
                         OWNER_CONNECTION,

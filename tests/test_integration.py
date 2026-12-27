@@ -408,6 +408,44 @@ async def test_closing_never_opens_the_trunk(
     assert state(hass, "cover", "trunk") == "closed"
 
 
+async def test_trunk_needs_a_position_from_the_car(
+    hass: HomeAssistant, tesla: FakeTesla, entry: MockConfigEntry
+) -> None:
+    """A position from an earlier poll or from MQTT is not a confirmation."""
+    tesla.data["vehicle_state"]["rt"] = 1
+    await coordinator_of(entry).async_force_refresh()
+    for incomplete in ("rt", None):
+        if incomplete is None:
+            del tesla.data["vehicle_state"]
+        else:
+            del tesla.data["vehicle_state"][incomplete]
+        with pytest.raises(HomeAssistantError) as error:
+            await call(hass, "cover", "close_cover", "trunk")
+        assert error.value.translation_key == "trunk_state_unknown"
+    assert tesla.commands == []
+
+
+async def test_trunk_is_not_stopped_halfway(
+    hass: HomeAssistant, tesla: FakeTesla, entry: MockConfigEntry
+) -> None:
+    """While it closes the car still reports it open, and a toggle reverses it."""
+    tesla.data["vehicle_state"]["rt"] = 1
+    await call(hass, "cover", "close_cover", "trunk")
+    await call(hass, "cover", "close_cover", "trunk")
+    assert tesla.commands == [("actuate_trunk", {"which_trunk": "rear"})]
+
+
+async def test_trunk_can_be_tried_again(
+    hass: HomeAssistant, tesla: FakeTesla, entry: MockConfigEntry
+) -> None:
+    """Something was in the way, so it is still open after it had time to move."""
+    tesla.data["vehicle_state"]["rt"] = 1
+    with patch("custom_components.tesla_fleet_custom.cover.TRUNK_MOVE_SECONDS", 0):
+        await call(hass, "cover", "close_cover", "trunk")
+        await call(hass, "cover", "close_cover", "trunk")
+    assert len(tesla.commands) == 2
+
+
 async def test_command_wakes_the_car(
     hass: HomeAssistant, tesla: FakeTesla, entry: MockConfigEntry
 ) -> None:
@@ -657,9 +695,16 @@ async def test_device_actions_need_the_pin(
         ("remote_start_drive", {}),
         ("trigger_homelink", {"lat": LATITUDE, "lon": LONGITUDE}),
     ]
+    tesla.commands.clear()
     tesla.data["vehicle_state"]["homelink_nearby"] = False
     with pytest.raises(ServiceValidationError):
         await run("trigger_homelink", PIN)
+    # Without a position in the answer, the last known one does not count.
+    tesla.data["vehicle_state"]["homelink_nearby"] = True
+    del tesla.data["drive_state"]["latitude"]
+    with pytest.raises(ServiceValidationError):
+        await run("trigger_homelink", PIN)
+    assert tesla.commands == []
 
 
 # --- MQTT ---------------------------------------------------------------------
