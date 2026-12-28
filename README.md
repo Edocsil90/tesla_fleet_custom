@@ -143,6 +143,18 @@ logger:
 
 Tokens, VIN, PIN e coordenadas são ocultados no registo da integração e nos diagnósticos. Lê também o [SECURITY.md](SECURITY.md).
 
+## Recuperação
+
+**O Home Assistant pede nova autenticação.** Gera um refresh token novo no `tesla_auth` e cola-o no pedido. Entidades, histórico, PIN e opções mantêm-se.
+
+**Restauraste uma cópia de segurança.** O token guardado na cópia pode já ter sido substituído. A integração pede então nova autenticação: segue o passo anterior.
+
+**O disco encheu ou falhou.** O registo mostra `Error writing config for core.config_entries`. A integração continua a funcionar com o token novo em memória, mas ele perde-se no próximo reinício. Resolve primeiro o disco e só depois reinicia. Se for pedida nova autenticação, gera outro token.
+
+**Uma atualização causou problemas.** No HACS, volta a transferir a Tesla Fleet Custom, escolhe a versão anterior na lista de versões e reinicia o Home Assistant.
+
+**Esqueceste o PIN.** Define um novo em *Configurar*. Não é preciso o antigo.
+
 ## Vir da alandtse/tesla
 
 Podes manter as duas enquanto experimentas, com um refresh token diferente em cada uma. Desliga o interruptor *Polling* numa delas, para que o carro consiga adormecer. As entidades têm nomes novos, por isso é preciso atualizar painéis e automações. Os produtos de energia (Powerwall e painéis solares) não são suportados.
