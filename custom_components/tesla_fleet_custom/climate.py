@@ -50,6 +50,9 @@ async def async_setup_entry(
 class TeslaClimate(TeslaEntity, ClimateEntity):
     """Climate control of one car."""
 
+    # Home Assistant 2026.12 renamed the temperature properties and drops the old
+    # names in 2027.11. Older versions only know the old ones, so both exist.
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_precision = PRECISION_HALVES
     _attr_target_temperature_step = PRECISION_HALVES
@@ -70,14 +73,24 @@ class TeslaClimate(TeslaEntity, ClimateEntity):
         return HVACMode.HEAT_COOL if is_on else HVACMode.OFF
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the cabin temperature."""
         return self.snapshot.climate.inside_temp
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the temperature set for the driver."""
         return self.snapshot.climate.driver_temp
+
+    @property
+    def current_temperature(self) -> float | None:
+        """Return the cabin temperature before Home Assistant 2026.12."""
+        return self.native_current_temperature
+
+    @property
+    def target_temperature(self) -> float | None:
+        """Return the target temperature before Home Assistant 2026.12."""
+        return self.native_target_temperature
 
     @property
     def min_temp(self) -> float:
