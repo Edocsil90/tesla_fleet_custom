@@ -2,103 +2,103 @@
 
 # Tesla Fleet Custom
 
-Integração para o Home Assistant que lê e controla veículos Tesla. Basta um refresh token do [tesla_auth](https://github.com/Edocsil90/tesla_auth): **não precisas de conta de developer na Tesla**.
+A Home Assistant integration that reads and controls Tesla vehicles. All it needs is a refresh token from [tesla_auth](https://github.com/Edocsil90/tesla_auth): **no Tesla developer account required**.
 
-Segue o mesmo caminho da [alandtse/tesla](https://github.com/alandtse/tesla), mas foi escrita de raiz e não usa bibliotecas de terceiros. O domínio é `tesla_fleet_custom`, por isso as duas podem coexistir.
+It takes the same route as [alandtse/tesla](https://github.com/alandtse/tesla), but was written from scratch and uses no third-party libraries. Its domain is `tesla_fleet_custom`, so both can be installed side by side.
 
-Precisa do Home Assistant 2026.2 ou mais recente.
+Requires Home Assistant 2026.2 or later.
 
-> Projeto independente, sem ligação à Tesla, Inc.
+> Independent project, not affiliated with Tesla, Inc.
 
-## Começar
+## Getting started
 
-1. **Instala.** No HACS: menu ⋮ → *Repositórios personalizados* → junta o URL deste repositório com o tipo *Integração* → instala *Tesla Fleet Custom*. Ou copia `custom_components/tesla_fleet_custom` para a pasta `custom_components` da tua configuração. Reinicia o Home Assistant.
-2. **Gera o token.** Abre o `tesla_auth` no computador, inicia sessão e copia o refresh token. Gera um só para esta integração.
-3. **Configura.** *Definições → Dispositivos e serviços → Adicionar integração → Tesla Fleet Custom → tesla_auth*, e cola o refresh token.
+1. **Install.** In HACS: ⋮ menu → *Custom repositories* → add the URL of this repository with the type *Integration* → download *Tesla Fleet Custom*. Or copy `custom_components/tesla_fleet_custom` to the `custom_components` folder of your configuration. Restart Home Assistant.
+2. **Create the token.** Open `tesla_auth` on your computer, log in and copy the refresh token. Create one just for this integration.
+3. **Set up.** *Settings → Devices & services → Add integration → Tesla Fleet Custom → tesla_auth*, and paste the refresh token.
 
-Os sensores ficam logo a funcionar. O token é renovado automaticamente.
+The sensors work right away. The token is renewed automatically.
 
-## Comandos
+## Commands
 
-| O teu carro | O que precisas |
+| Your car | What you need |
 |---|---|
-| Aceita comandos sem assinatura: em geral, Model S e X anteriores a 2021 | Nada |
-| Exige comandos assinados: quase todos os outros | Um proxy Bluetooth em casa, sem conta de developer |
+| Accepts unsigned commands: generally Model S and X built before 2021 | Nothing |
+| Requires signed commands: almost all others | A Bluetooth proxy at home, no developer account |
 
-Se não sabes qual é o teu, experimenta *Piscar luzes*. Um carro que exige assinatura responde com "só aceita este comando se for assinado".
+If you are not sure which one yours is, try *Flash lights*. A car that requires signing answers with "only accepts this command if it is signed".
 
-### Proxy Bluetooth, sem conta de developer
+### Bluetooth proxy, without a developer account
 
-O [TeslaBleHttpProxy](https://github.com/wimaha/TeslaBleHttpProxy) assina os comandos com uma chave tua e envia-os por Bluetooth. Precisa de um equipamento com Bluetooth e Docker, como um Raspberry Pi, a 5 a 10 metros do carro, e de um carro que suporte telemóvel como chave.
+[TeslaBleHttpProxy](https://github.com/wimaha/TeslaBleHttpProxy) signs the commands with a key of your own and sends them over Bluetooth. It needs a device with Bluetooth and Docker, such as a Raspberry Pi, 5 to 10 metres from the car, and a car that supports phone keys.
 
-1. Instala o TeslaBleHttpProxy 2.5 ou mais recente, seguindo as instruções dele.
-2. Abre `http://IP_DO_PROXY:8080/dashboard` e gera uma chave. *Charging Manager* só permite comandos de carregamento; *Owner* permite todos.
-3. Com o carro acordado, indica o VIN, envia a chave e confirma com o cartão na consola do carro.
-4. No Home Assistant, abre *Configurar* nesta integração e preenche *URL do proxy Bluetooth*, por exemplo `http://192.168.1.20:8080`.
+1. Install TeslaBleHttpProxy 2.5 or later, following its instructions.
+2. Open `http://PROXY_IP:8080/dashboard` and generate a key. *Charging Manager* only allows charging commands; *Owner* allows all of them.
+3. With the car awake, enter the VIN, send the key and confirm with your key card on the centre console of the car.
+4. In Home Assistant, open *Configure* on this integration and fill in *Bluetooth proxy URL*, for example `http://192.168.1.20:8080`.
 
-| Por Bluetooth | Sem alternativa por Bluetooth |
+| Over Bluetooth | Not available over Bluetooth |
 |---|---|
-| Trancar e destrancar, climatização e temperatura, iniciar e parar carga, limite e corrente de carga, porta de carregamento, frunk e mala, Modo Sentinela, buzina, luzes | Janelas, modos Descongelar, Manter, Cão e Campismo, bancos e volante aquecidos, Modo Valet, proteção contra sobreaquecimento, atualização de software, HomeLink, ligar à distância |
+| Lock and unlock, climate and temperature, start and stop charging, charge limit and current, charge port, frunk and trunk, Sentry Mode, horn, lights | Windows, Defrost, Keep, Dog and Camp modes, heated seats and steering wheel, Valet Mode, cabin overheat protection, software update, HomeLink, remote start |
 
-Os comandos da coluna da direita seguem para a Tesla e só resultam em carros que os aceitam sem assinatura. Com o carro longe de casa, os comandos por Bluetooth falham; a leitura continua a funcionar.
+The commands on the right are sent to Tesla and only work on cars that accept them unsigned. While the car is away from home, Bluetooth commands fail; reading data keeps working.
 
-O proxy não tem palavra-passe: usa-o só na tua rede local.
+The proxy has no password: use it only on your local network.
 
-### Fleet API, com conta de developer
+### Fleet API, with a developer account
 
-É opcional. Se tens uma app registada em [developer.tesla.com](https://developer.tesla.com), escolhe *A minha própria app da Fleet API* ao adicionar a integração. Indica a região, o client ID, um refresh token dessa app e o URL do [tesla-http-proxy](https://github.com/teslamotors/vehicle-command). O proxy tem de usar HTTPS, porque recebe o token, e o nome no certificado tem de coincidir com o do URL. A Fleet API é paga por utilização. Os tokens do `tesla_auth` não servem aqui.
+This is optional. If you have an app registered at [developer.tesla.com](https://developer.tesla.com), choose *My own Fleet API app* when you add the integration. Enter the region, the client ID, a refresh token of that app and the URL of [tesla-http-proxy](https://github.com/teslamotors/vehicle-command). The proxy must use HTTPS, because it receives the token, and the name in its certificate must match the one in the URL. The Fleet API is billed by usage. Tokens from `tesla_auth` do not work here.
 
-## Entidades
+## Entities
 
-| Plataforma | Entidades |
+| Platform | Entities |
 |---|---|
-| Sensor | Bateria, autonomia, estado, potência, ritmo, corrente e tensão de carregamento, energia carregada, tempo até carga completa, limite de carga, temperaturas, odómetro, mudança, velocidade, potência, pressão dos 4 pneus, tempo e distância até à chegada, versão do software, última atualização |
-| Sensor binário | Online, a dormir, cabo ligado, a carregar, carregamento e partida agendados, travão de estacionamento, utilizador presente, 4 portas |
-| Climatização | Ligar, temperatura, modos Descongelar, Manter, Cão e Campismo |
-| Fechadura | Portas, trinco da porta de carregamento |
-| Cobertura | Frunk, mala, porta de carregamento, janelas, teto de abrir |
-| Número | Limite de carga, corrente de carregamento |
-| Seleção | Aquecimento e arrefecimento de cada banco, nível do volante, proteção contra sobreaquecimento |
-| Atualização | Software do carro, com instalação |
-| Interruptor | Carregamento, Modo Sentinela, volante aquecido, Modo Valet, polling |
-| Botão | Acordar, buzinar, piscar luzes, atualizar dados |
-| Localização | Posição do carro, destino da rota ativa |
+| Sensor | Battery, range, charging state, power, rate, current and voltage, energy added, time to full charge, charge limit, temperatures, odometer, gear, speed, power, pressure of the 4 tires, time and distance to arrival, software version, last update |
+| Binary sensor | Online, asleep, cable connected, charging, scheduled charging and departure, parking brake, user present, 4 doors |
+| Climate | On and off, temperature, Defrost, Keep, Dog and Camp modes |
+| Lock | Doors, charge port latch |
+| Cover | Frunk, trunk, charge port, windows, sunroof |
+| Number | Charge limit, charging current |
+| Select | Heating and cooling of each seat, steering wheel level, cabin overheat protection |
+| Update | Software of the car, including installation |
+| Switch | Charging, Sentry Mode, heated steering wheel, Valet Mode, polling |
+| Button | Wake up, honk horn, flash lights, refresh data |
+| Device tracker | Position of the car, destination of the active route |
 
-- Bancos traseiros, terceira fila, nível do volante e teto de abrir só aparecem se o carro os tiver, e depois da primeira leitura com o carro acordado.
-- O travão de estacionamento é deduzido da mudança P, porque a API não o indica diretamente.
-- O trinco da porta de carregamento só pode ser aberto. Fecha sozinho com o cabo.
-- O Modo Valet usa o PIN de valet definido no ecrã do carro.
-- O `unique_id` de cada entidade é `{vin}_{chave}`.
+- Rear seats, third row, steering wheel level and sunroof only appear if the car has them, and after the first reading with the car awake.
+- The parking brake is derived from gear P, because the API does not report it directly.
+- The charge port latch can only be opened. It closes by itself when a cable is plugged in.
+- Valet Mode uses the valet PIN set on the screen of the car.
+- The `unique_id` of each entity is `{vin}_{key}`.
 
-## Sono e consumo da bateria
+## Sleep and battery drain
 
-Pedir os dados de um carro parado impede-o de adormecer. Por isso, em cada ciclo a integração:
+Requesting data from a parked car keeps it from falling asleep. That is why, in every cycle, the integration:
 
-1. Lê primeiro o estado (`online`, `asleep` ou `offline`), o que não acorda o carro.
-2. Só pede os dados se o carro estiver online.
-3. Depois de duas leituras sem atividade, deixa de pedir dados durante a janela de sono.
+1. First reads the state (`online`, `asleep` or `offline`), which does not wake the car up.
+2. Only requests data if the car is online.
+3. Stops requesting data for the length of the sleep window after two readings without activity.
 
-Conta como atividade conduzir, carregar, ter a climatização ou o Modo Sentinela ligados, ou ter alguém dentro do carro.
+Activity means driving, charging, climate control or Sentry Mode being on, or someone being in the car.
 
-| Opção | Valor inicial | Efeito |
+| Option | Default | Effect |
 |---|---|---|
-| Intervalo normal | 600 s | Ciclos com o carro parado ou a dormir |
-| Intervalo em condução ou carregamento | 300 s | Ciclos com o carro ativo |
-| Janela de sono | 1260 s | Tempo sem pedidos de dados; 0 desativa |
-| Acordar no arranque | Não | Acorda o carro quando o Home Assistant inicia |
+| Normal interval | 600 s | Cycles while the car is parked or asleep |
+| Interval while driving or charging | 300 s | Cycles while the car is active |
+| Sleep window | 1260 s | Time without data requests; 0 turns it off |
+| Wake up on start | No | Wakes the car up when Home Assistant starts |
 
-Um comando acorda o carro se for preciso. Intervalos mais curtos aumentam o risco de a Tesla limitar os pedidos e, na Fleet API, o custo.
+A command wakes the car up if necessary. Shorter intervals raise the risk of Tesla limiting the requests and, with the Fleet API, the cost.
 
-## PIN para comandos críticos
+## PIN for critical commands
 
-Destrancar as portas, abrir o frunk, a mala, as janelas ou o teto de abrir, ligar o carro à distância e acionar o HomeLink exigem um PIN de 4 a 8 dígitos. **Sem PIN definido, estes comandos ficam bloqueados.** Define-o em *Configurar*, nas opções da integração. Cinco PIN errados bloqueiam estes comandos durante 5 minutos, e cada novo bloqueio dura o dobro do anterior, até uma hora.
+Unlocking the doors, opening the frunk, trunk, windows or sunroof, starting the car remotely and triggering HomeLink require a PIN of 4 to 8 digits. **Without a PIN these commands are blocked.** Set it under *Configure*, in the options of the integration. Five wrong PINs block these commands for 5 minutes, and each new lockout lasts twice as long as the previous one, up to one hour.
 
-Ao destrancar, o painel pede o código. As coberturas do Home Assistant não têm campo para código, por isso usa a ação própria:
+When you unlock the doors, the dashboard asks for the code. Covers in Home Assistant have no field for a code, so use the dedicated action:
 
 ```yaml
 action: lock.unlock
 target:
-  entity_id: lock.o_teu_tesla_portas
+  entity_id: lock.your_tesla_doors
 data:
   code: !secret tesla_pin
 ```
@@ -106,34 +106,34 @@ data:
 ```yaml
 action: tesla_fleet_custom.open_with_pin
 target:
-  entity_id: cover.o_teu_tesla_frunk
+  entity_id: cover.your_tesla_frunk
 data:
   pin: !secret tesla_pin
 ```
 
-As ações `tesla_fleet_custom.remote_start` e `tesla_fleet_custom.trigger_homelink` recebem o carro em `device_id` e o PIN em `pin`. Trancar e fechar nunca pedem PIN.
+The actions `tesla_fleet_custom.remote_start` and `tesla_fleet_custom.trigger_homelink` take the car in `device_id` and the PIN in `pin`. Locking and closing never ask for a PIN.
 
 ## TeslaMate (MQTT)
 
-Se já usas o TeslaMate com a integração MQTT do Home Assistant, ativa *Atualizações em tempo real do TeslaMate* nas opções. As alterações chegam em cerca de um segundo e os pedidos à Tesla passam a um ciclo de 30 minutos, como rede de segurança.
+If you already use TeslaMate with the MQTT integration of Home Assistant, turn on *Live updates from TeslaMate* in the options. Changes arrive within about a second, and requests to Tesla drop to one cycle every 30 minutes as a safety net.
 
-O carro é encontrado pelo tópico `teslamate/cars/<id>/vin`. Se a tua versão do TeslaMate não o publicar, indica o ID do carro nas opções. Com `MQTT_NAMESPACE`, usa o prefixo `teslamate/<namespace>`.
+The car is found through the topic `teslamate/cars/<id>/vin`. If your version of TeslaMate does not publish it, enter the car ID in the options. With `MQTT_NAMESPACE`, use the prefix `teslamate/<namespace>`.
 
-O TeslaMate não publica o Modo Valet, o volante aquecido nem o trinco da porta de carregamento. Esses vêm sempre da API.
+TeslaMate does not publish Valet Mode, the heated steering wheel or the charge port latch. Those always come from the API.
 
-## Resolução de problemas
+## Troubleshooting
 
-| Sintoma | Causa provável |
+| Symptom | Likely cause |
 |---|---|
-| "A Tesla recusou este token" | Gera um token novo no `tesla_auth`. A Tesla também recusa tokens conforme a ligação TLS usada para os renovar; a integração usa a ligação que funciona hoje e tenta a alternativa se falhar |
-| "Só aceita este comando se for assinado" | Configura o proxy Bluetooth |
-| "Bluetooth: ..." | O carro está fora de alcance, ou a chave é *Charging Manager* e o comando exige *Owner* |
-| "O certificado do proxy não é de confiança" | Só na Fleet API: indica o ficheiro do certificado e confirma o nome |
-| "A Fleet API não aceita tokens ownerapi" | Escolhe *tesla_auth* no primeiro passo |
-| Sem localização na Fleet API | O token não tem o âmbito `vehicle_location` |
-| Valores antigos depois de reiniciar | O carro está a dormir; os sensores mostram o último valor conhecido |
+| "Tesla refused this token" | Create a new token with `tesla_auth`. Tesla also refuses tokens depending on the TLS connection used to renew them; the integration uses the one that works today and tries the alternative if it fails |
+| "Only accepts this command if it is signed" | Set up the Bluetooth proxy |
+| "Bluetooth: ..." | The car is out of range, or the key is a *Charging Manager* key and the command requires *Owner* |
+| "The certificate of the proxy is not trusted" | Fleet API only: enter the certificate file and check the name |
+| "The Fleet API does not accept ownerapi tokens" | Choose *tesla_auth* in the first step |
+| No location with the Fleet API | The token lacks the `vehicle_location` scope |
+| Old values after a restart | The car is asleep; the sensors show the last known value |
 
-Para ativar o registo detalhado:
+To turn on detailed logging:
 
 ```yaml
 logger:
@@ -141,27 +141,27 @@ logger:
     custom_components.tesla_fleet_custom: debug
 ```
 
-Tokens, VIN, PIN e coordenadas são ocultados no registo da integração e nos diagnósticos. Lê também o [SECURITY.md](SECURITY.md).
+Tokens, VIN, PIN and coordinates are hidden in the log of the integration and in the diagnostics. See also [SECURITY.md](SECURITY.md).
 
-## Recuperação
+## Recovery
 
-**O Home Assistant pede nova autenticação.** Gera um refresh token novo no `tesla_auth` e cola-o no pedido. Entidades, histórico, PIN e opções mantêm-se.
+**Home Assistant asks for a new login.** Create a new refresh token with `tesla_auth` and paste it into the request. Entities, history, PIN and options are kept.
 
-**Restauraste uma cópia de segurança.** O token guardado na cópia pode já ter sido substituído. A integração pede então nova autenticação: segue o passo anterior.
+**You restored a backup.** The token stored in the backup may have been replaced since. The integration then asks for a new login: follow the previous step.
 
-**O disco encheu ou falhou.** O registo mostra `Error writing config for core.config_entries`. A integração continua a funcionar com o token novo em memória, mas ele perde-se no próximo reinício. Resolve primeiro o disco e só depois reinicia. Se for pedida nova autenticação, gera outro token.
+**The disk is full or failed.** The log shows `Error writing config for core.config_entries`. The integration keeps working with the new token in memory, but that token is lost at the next restart. Fix the disk first, and only then restart. If a new login is requested, create another token.
 
-**Uma atualização causou problemas.** No HACS, volta a transferir a Tesla Fleet Custom, escolhe a versão anterior na lista de versões e reinicia o Home Assistant.
+**An update caused problems.** In HACS, download Tesla Fleet Custom again, choose the previous version from the list and restart Home Assistant.
 
-**Esqueceste o PIN.** Define um novo em *Configurar*. Não é preciso o antigo.
+**You forgot the PIN.** Set a new one under *Configure*. The old one is not needed.
 
-## Vir da alandtse/tesla
+## Coming from alandtse/tesla
 
-Podes manter as duas enquanto experimentas, com um refresh token diferente em cada uma. Desliga o interruptor *Polling* numa delas, para que o carro consiga adormecer. As entidades têm nomes novos, por isso é preciso atualizar painéis e automações. Os produtos de energia (Powerwall e painéis solares) não são suportados.
+You can keep both while you try this one, with a different refresh token in each. Turn off the polling switch in one of them, so that the car can fall asleep. The entities have new names, so dashboards and automations need to be updated. Energy products (Powerwall and solar panels) are not supported.
 
-## Desenvolvimento
+## Development
 
-Com Python 3.14:
+With Python 3.14:
 
 ```bash
 pip install -r .github/requirements-audit.txt paho-mqtt pytest-homeassistant-custom-component==0.13.375 \
@@ -171,6 +171,6 @@ bandit -r custom_components
 pytest
 ```
 
-## Licença
+## License
 
 [MIT](LICENSE)
