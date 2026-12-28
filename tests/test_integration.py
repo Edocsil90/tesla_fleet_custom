@@ -28,6 +28,7 @@ from homeassistant.core import HomeAssistant, State
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 import homeassistant.util.dt as dt_util
+from homeassistant.util.file import WriteError
 
 from .conftest import LATITUDE, LONGITUDE, PIN, VIN, FakeTesla, make_entry, make_jwt
 
@@ -205,6 +206,53 @@ async def test_wrong_token_kind_switches_tls_once(
     await coordinator.async_force_refresh()
     assert not coordinator.last_update_success
     assert len(tesla.refreshes) == 1
+
+
+async def test_failed_write_is_survived(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    tesla: FakeTesla,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The disk is full when Tesla replaces the refresh token."""
+    entry = make_entry(tesla)
+    await setup(hass, entry)
+    on_disk = dict(entry.data)
+
+    tesla.access_token = make_jwt(50)  # forces a renewal
+    with patch(
+        "homeassistant.helpers.storage.Store._async_write_data",
+        side_effect=WriteError("disk full"),
+    ) as write:
+        await coordinator_of(entry).async_force_refresh()
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=30))
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert write.called
+    assert "Error writing config for core.config_entries" in caplog.text
+    assert tesla.refresh_token not in caplog.text
+    assert tesla.access_token not in caplog.text
+
+    # Everything goes on with the token in memory.
+    await coordinator_of(entry).async_force_refresh()
+    assert coordinator_of(entry).last_update_success
+    assert len(tesla.refreshes) == 1
+
+    # After a restart only the replaced token is left. The user is asked for a
+    # new one, and nothing else is lost.
+    await hass.config_entries.async_unload(entry.entry_id)
+    hass.config_entries.async_update_entry(entry, data=on_disk)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    (flow,) = hass.config_entries.flow.async_progress()
+    assert flow["context"]["source"] == SOURCE_REAUTH
+    result = await hass.config_entries.flow.async_configure(
+        flow["flow_id"], {"refresh_token": tesla.refresh_token}
+    )
+    await hass.async_block_till_done()
+    assert result["reason"] == "reauth_successful"
+    assert entry.state is ConfigEntryState.LOADED
+    assert state(hass, "sensor", "battery_level") == "71"
 
 
 @pytest.mark.parametrize("status", [403, 412])
@@ -530,6 +578,10 @@ async def test_climate(
         assert current is not None
         return str(current.attributes["preset_mode"])
 
+    current = hass.states.get(entity_id(hass, "climate", "climate"))
+    assert current is not None
+    assert current.attributes["current_temperature"] == 21.5  # half degrees
+    assert current.attributes["temperature"] == 20.5
     await call(hass, "climate", "set_temperature", "climate", temperature=22)
     assert await preset("defrost") == "defrost"
     assert await preset("dog") == "dog"
