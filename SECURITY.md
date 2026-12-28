@@ -1,48 +1,48 @@
-# Política de segurança
+# Security policy
 
-## Comunicar uma vulnerabilidade
+## Reporting a vulnerability
 
-Não abras uma issue pública. Usa a [comunicação privada do GitHub](https://github.com/Edocsil90/tesla_fleet_custom/security/advisories/new), em português ou inglês, e indica:
+Do not open a public issue. Use [GitHub's private reporting](https://github.com/Edocsil90/tesla_fleet_custom/security/advisories/new), in English or Portuguese, and include:
 
-- a versão da integração e do Home Assistant;
-- os passos para reproduzir;
-- o impacto que prevês.
+- the version of the integration and of Home Assistant;
+- the steps to reproduce the problem;
+- the impact you expect.
 
-Nunca incluas tokens, códigos de autorização, VIN, PIN ou localizações verdadeiros. Dá-nos tempo para publicar uma correção antes de divulgares o problema.
+Never include real tokens, authorization codes, VINs, PINs or locations. Allow time for a fix to be published before you disclose the problem.
 
-Só a versão mais recente recebe correções de segurança.
+Only the latest version receives security fixes.
 
-## Gerar tokens em segurança
+## Creating tokens safely
 
-1. Descarrega o `tesla_auth` apenas das [releases oficiais](https://github.com/Edocsil90/tesla_auth/releases/latest).
-2. Executa-o num computador de confiança e confirma que a página de login é `auth.tesla.com`.
-3. Copia o refresh token com o botão **Copiar** (**Copy** em inglês) e cola-o diretamente no Home Assistant.
-4. Limpa a área de transferência. Não guardes o token em ficheiros, notas, conversas ou capturas de ecrã.
-5. Não partilhes a saída de `--debug` nem de `--print`.
+1. Download `tesla_auth` only from its [official releases](https://github.com/Edocsil90/tesla_auth/releases/latest).
+2. Run it on a computer you trust and check that the login page is `auth.tesla.com`.
+3. Copy the refresh token with the **Copy** button and paste it directly into Home Assistant.
+4. Clear the clipboard. Do not keep the token in files, notes, chats or screenshots.
+5. Do not share the output of `--debug` or `--print`.
 
-O refresh token dá acesso à tua conta. Trata-o como a palavra-passe.
+The refresh token gives access to your account. Treat it like your password.
 
-## Rotação de credenciais
+## Rotating credentials
 
-- O refresh token muda a cada renovação e a integração guarda logo o novo. Não uses o mesmo token noutra aplicação: gera um para cada uma.
-- Se suspeitares de uma fuga, muda a palavra-passe da conta Tesla, o que invalida os tokens, e gera novos. Com uma app da Fleet API, revoga também o acesso dela na tua conta Tesla.
-- Se perderes a chave privada de um proxy, remove a chave virtual no ecrã do carro.
-- Muda o PIN se alguém que o conhecia deixar de precisar dele.
+- The refresh token changes with every renewal, and the integration stores the new one right away. Do not use the same token in another application: create one for each.
+- If you suspect a leak, change the password of your Tesla account, which invalidates the tokens, and create new ones. With a Fleet API app, also revoke its access in your Tesla account.
+- If you lose the private key of a proxy, remove the virtual key on the screen of the car.
+- Change the PIN when someone who knew it no longer needs it.
 
-## O que a integração faz
+## What the integration does
 
-- **TLS:** os certificados são sempre verificados. O certificado CA que indicares só vale para o proxy, nunca para os servidores da Tesla.
-- **Sem redirecionamentos:** um redirecionamento poderia enviar o token para outro servidor.
-- **Validação:** tipos, limites e tamanho de cada resposta são verificados. Um valor inválido é ignorado.
-- **Registo e diagnósticos:** tokens, VIN, PIN e coordenadas são substituídos por `***REDACTED***`.
-- **Proxy Bluetooth:** nunca recebe tokens, e só são aceites endereços locais.
-- **PIN:** guardado apenas como hash scrypt com sal. Sem PIN, os comandos de acesso físico ficam bloqueados, e cinco erros bloqueiam-nos durante 5 minutos. Cada novo bloqueio dura o dobro, até uma hora.
-- **Lista fechada de comandos:** o cliente só consegue enviar os comandos definidos no código.
+- **TLS:** certificates are always verified. A CA certificate you provide only applies to the proxy, never to Tesla's servers.
+- **No redirects:** a redirect could send the token to another server.
+- **Validation:** the types, limits and size of every response are checked. An invalid value is ignored.
+- **Log and diagnostics:** tokens, VIN, PIN and coordinates are replaced with `***REDACTED***`.
+- **Bluetooth proxy:** it never receives tokens, and only local addresses are accepted.
+- **PIN:** stored only as a salted scrypt hash. Without a PIN, the commands that give physical access are blocked, and five wrong attempts block them for 5 minutes. Each new lockout lasts twice as long, up to one hour.
+- **Closed list of commands:** the client can only send the commands defined in the code.
 
-## O que não consegue proteger
+## What it cannot protect
 
-- **Tokens em disco:** o Home Assistant guarda-os em `.storage/core.config_entries` sem cifra. Protege o acesso ao sistema e cifra as cópias de segurança.
-- **PIN no histórico:** o Home Assistant regista as chamadas de ações com os seus dados, incluindo o PIN, na base de dados. Para o evitar:
+- **Tokens on disk:** Home Assistant stores them unencrypted in `.storage/core.config_entries`. Protect access to the system and encrypt your backups.
+- **PIN in the history:** Home Assistant records action calls with their data, including the PIN, in its database. To prevent that:
 
   ```yaml
   recorder:
@@ -51,11 +51,11 @@ O refresh token dá acesso à tua conta. Trata-o como a palavra-passe.
         - call_service
   ```
 
-- **PIN curto:** protege contra toques acidentais, automações erradas e outros utilizadores do painel. Não protege contra quem tem acesso de administrador ou aos ficheiros.
-- **VIN fora da integração:** o `unique_id` das entidades contém o VIN, por isso o registo de entidades e algumas mensagens do próprio Home Assistant podem mostrá-lo.
-- **Proxy Bluetooth:** o TeslaBleHttpProxy não tem autenticação. Quem estiver na tua rede pode enviar comandos ao carro sem o PIN. Usa a chave *Charging Manager* se só precisas de controlar o carregamento, e não exponhas a porta à internet.
-- **Brokers MQTT:** o TeslaMate publica a localização e o VIN no broker. Usa autenticação e TLS.
+- **Short PIN:** it protects against accidental taps, faulty automations and other users of the dashboard. It does not protect against anyone with administrator access or access to the files.
+- **VIN outside the integration:** the `unique_id` of the entities contains the VIN, so the entity registry and some messages of Home Assistant itself can show it.
+- **Bluetooth proxy:** TeslaBleHttpProxy has no authentication. Anyone on your network can send commands to the car without the PIN. Use a *Charging Manager* key if you only need to control charging, and do not expose the port to the internet.
+- **MQTT brokers:** TeslaMate publishes the location and the VIN to the broker. Use authentication and TLS.
 
-## Auditoria automática
+## Automated checks
 
-Cada push e pull request passa pelos testes, pelo Bandit e pelo Ruff. O Dependabot mantém as ferramentas e as actions atualizadas.
+Every push and pull request goes through the tests, Bandit and Ruff. Dependabot keeps the tools and the actions up to date.
