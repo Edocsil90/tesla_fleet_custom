@@ -56,12 +56,12 @@ jobs:
 
       # The same versions as in the README. The test package and the constraints
       # belong to the same release of Home Assistant. The constraints are pinned to
-      # the commit of the tag 2026.10.4, because tags can be moved. Update both
-      # versions together.
+      # the commit of the tag 2026.12.4, because tags can be moved. Update both
+      # versions together. The MQTT tests need a package from the bluetooth extra.
       - name: Install Home Assistant
         run: >-
-          pip install paho-mqtt pytest-homeassistant-custom-component==0.13.375
-          -c https://raw.githubusercontent.com/home-assistant/core/357cae5c598dfcd7a0ea7dc5b1facccd4ec6037b/homeassistant/package_constraints.txt
+          pip install "pytest-homeassistant[bluetooth]==2026.12.4"
+          -c https://raw.githubusercontent.com/home-assistant/core/cd52891c1d391d0dcb625381e3a9462a06baab25/homeassistant/package_constraints.txt
 
       - name: Run the tests
         run: pytest

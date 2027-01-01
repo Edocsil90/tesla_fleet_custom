@@ -13,7 +13,7 @@ from unittest.mock import patch
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.tesla_fleet_custom.api import client as client_module
 from custom_components.tesla_fleet_custom.const import DOMAIN

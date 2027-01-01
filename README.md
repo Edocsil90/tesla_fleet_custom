@@ -164,8 +164,8 @@ You can keep both while you try this one, with a different refresh token in each
 With Python 3.14:
 
 ```bash
-pip install -r .github/requirements-audit.txt paho-mqtt pytest-homeassistant-custom-component==0.13.375 \
-  -c https://raw.githubusercontent.com/home-assistant/core/2026.10.4/homeassistant/package_constraints.txt
+pip install -r .github/requirements-audit.txt "pytest-homeassistant[bluetooth]==2026.12.4" \
+  -c https://raw.githubusercontent.com/home-assistant/core/2026.12.4/homeassistant/package_constraints.txt
 ruff check . && ruff format --check .
 bandit -r custom_components
 pytest
